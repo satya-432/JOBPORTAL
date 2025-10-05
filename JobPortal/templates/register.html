@@ -1,0 +1,116 @@
+{% extends 'main.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+  body {
+    background: url('{% static "images/register.jpg" %}') center/cover no-repeat fixed;
+    color: #360b88;
+  }
+
+  .glass-card {
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 15px;
+    padding: 40px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 0 20px rgba(0,0,0,0.4);
+    color: #222;
+    animation: fadeIn 1s ease, glow 3s ease-in-out infinite alternate;
+  }
+
+  @keyframes glow {
+    from { box-shadow: 0 0 10px rgba(0,0,0,0.2); }
+    to { box-shadow: 0 0 20px rgba(0,0,0,0.5); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .glass-card input {
+    background: rgba(255, 255, 255, 1);
+    border: 1px solid #ccc;
+    color: #222;
+  }
+
+  .glass-card input::placeholder { color: #555; }
+
+  .btn-success {
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .btn-success:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  }
+
+  /* Dark mode override */
+  @media (prefers-color-scheme: dark) {
+    body { color: white; }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      box-shadow: 0 0 20px rgba(255,255,255,0.3);
+    }
+    @keyframes glow {
+      from { box-shadow: 0 0 10px rgba(255,255,255,0.2); }
+      to { box-shadow: 0 0 20px rgba(255,255,255,0.6); }
+    }
+    .glass-card input {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color:black;
+    }
+    .glass-card input::placeholder { color: #ddd; }
+  }
+
+  a:hover {
+    text-decoration: underline;
+    text-shadow: 0 0 5px rgba(0,0,0,0.5);
+  }
+
+  .alert {
+    font-size: 0.9em;
+    padding: 8px 12px;
+    border-radius: 5px;
+  }
+
+  .text-danger {
+    font-size: 0.85em;
+  }
+</style>
+
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 90vh;">
+  <div class="glass-card text-center" style="width: 100%; max-width: 400px;">
+    <h3 class="mb-4">📝 Register on <span class="text-primary">JobSearch</span></h3>
+
+    <!-- Show messages from backend -->
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-info mb-3">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <form method="POST" action="">
+      {% csrf_token %}
+
+      <!-- Render form fields one by one with labels & errors -->
+      {% for field in form %}
+        <div class="form-group mb-2 text-left">
+          {{ field.label_tag }}
+          {{ field }}
+          {% for error in field.errors %}
+            <div class="text-danger">{{ error }}</div>
+          {% endfor %}
+        </div>
+      {% endfor %}
+
+      <input class="btn btn-success btn-block mb-2" type="submit" value="✅ Register">
+      <p class="mt-2">Already have an account?
+        <a href="{% url 'login' %}" class="text-info">Login</a>
+      </p>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends 'main.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Hero section with background -->
+<div class="hero-section text-center text-white d-flex align-items-center justify-content-center flex-column"
+     style="min-height: 80vh; 
+            background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), 
+                        url('{% static 'images/home.jpg' %}') center/cover no-repeat;
+            animation: fadeIn 2s ease-in-out;">
+  <h1 class="display-3 mb-3 font-weight-bold">
+    Welcome to <span class="logo-blue">Job</span><span class="logo-orange">Search</span>
+  </h1>
+  <p class="lead mb-4">Find your dream job and connect with top companies 🚀</p>
+  <a href="{% url 'jobseeker' %}" class="btn btn-primary btn-lg">View New Jobs</a>
+</div>
+
+<style>
+/* Smooth fade-in animation */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+</style>
+{% endblock %}

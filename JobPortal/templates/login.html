@@ -1,0 +1,135 @@
+{% extends 'main.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+  body {
+    background: url('{% static "images/login.jpg" %}') center/cover no-repeat fixed;
+  }
+
+  .glass-card {
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 15px;
+    padding: 40px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 0 20px rgba(0,0,0,0.4);
+    color: #222;
+    animation: fadeIn 1s ease, glow 3s ease-in-out infinite alternate;
+  }
+
+  @keyframes glow {
+    from { box-shadow: 0 0 10px rgba(0,0,0,0.2); }
+    to { box-shadow: 0 0 20px rgba(0,0,0,0.5); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .glass-card input,
+  .glass-card select {
+    background: rgba(255, 255, 255, 1);
+    border: 1px solid #ccc;
+    color: #222;
+  }
+
+  .glass-card input::placeholder { color: #555; }
+
+  .toggle-password {
+    cursor: pointer;
+    font-size: 0.9em;
+    color: #007bff;
+  }
+
+  .btn-primary {
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  }
+
+  /* Dark mode override */
+  @media (prefers-color-scheme: dark) {
+    body { color: white; }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      box-shadow: 0 0 20px rgba(255,255,255,0.3);
+    }
+    @keyframes glow {
+      from { box-shadow: 0 0 10px rgba(255,255,255,0.2); }
+      to { box-shadow: 0 0 20px rgba(255,255,255,0.6); }
+    }
+    .glass-card input,
+    .glass-card select {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: white;
+    }
+    .glass-card input::placeholder { color: #ddd; }
+  }
+
+  a:hover {
+    text-decoration: underline;
+    text-shadow: 0 0 5px rgba(0,0,0,0.5);
+  }
+
+  .alert {
+    font-size: 0.9em;
+    padding: 8px 12px;
+    border-radius: 5px;
+  }
+</style>
+
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 90vh;">
+  <div class="glass-card text-center" style="width: 100%; max-width: 400px;">
+    <h3 class="mb-4">🔑 Login to <span class="text-primary">JobSearch</span></h3>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-danger mb-3">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <form method="POST" action="">
+      {% csrf_token %}
+      <div class="form-group mb-3">
+        <label for="portalType">Select Portal Type</label>
+        <select class="form-control" name="portal_type" id="portalType" required>
+          <option value="">-- Choose One --</option>
+          <option value="jobseeker">🧑‍💼 Job Seeker</option>
+          <option value="hr">🏢 HR</option>
+          <option value="admin">⚙️ Admin</option>
+        </select>
+      </div>
+      <div class="form-group mb-3">
+        <input type="text" name="username" class="form-control" placeholder="👤 Username..." required>
+      </div>
+      <div class="form-group mb-2">
+        <input type="password" name="password" id="password" class="form-control" placeholder="🔒 Password..." required>
+        <small class="toggle-password" onclick="togglePassword()">👁 Show/Hide</small>
+      </div>
+      <input class="btn btn-primary btn-block mb-2" type="submit" value="🚀 Login">
+
+      <p class="mt-2">Don't have an account? 
+        <a href="{% url 'register' %}" class="text-info">Register</a>
+      </p>
+    </form>
+
+    <div class="social-btn mt-2">
+      <button class="btn btn-outline-dark btn-sm mb-2">🔵 Login with Facebook</button>
+      <button class="btn btn-outline-dark btn-sm mr-2">🟥 Login with Google</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function togglePassword() {
+  var pwd = document.getElementById("password");
+  pwd.type = (pwd.type === "password") ? "text" : "password";
+}
+</script>
+{% endblock %}

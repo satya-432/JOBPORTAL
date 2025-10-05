@@ -1,0 +1,116 @@
+{% extends 'main.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+  body {
+    background: url('{% static "images/yu.jpg" %}') center/cover no-repeat fixed;
+    color: #222;
+  }
+  .glass-card {
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 15px;
+    padding: 40px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 0 20px rgba(0,0,0,0.4);
+    color: #222;
+    animation: glow 3s ease-in-out infinite alternate;
+  }
+  @keyframes glow {
+    from { box-shadow: 0 0 10px rgba(0,0,0,0.2); }
+    to { box-shadow: 0 0 20px rgba(0,0,0,0.5); }
+  }
+  .glass-card input,
+  .glass-card select,
+  .glass-card textarea {
+    background: rgba(255, 255, 255, 1);
+    border: 1px solid #ccc;
+    color: #222;
+    margin-bottom: 10px;
+  }
+  .glass-card input::placeholder,
+  .glass-card textarea::placeholder { color: #555; }
+  @media (prefers-color-scheme: dark) {
+    body { color: white; }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      box-shadow: 0 0 20px rgba(255,255,255,0.3);
+    }
+    .glass-card input,
+    .glass-card select,
+    .glass-card textarea {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: white;
+    }
+    .glass-card input::placeholder,
+    .glass-card textarea::placeholder { color: #ddd; }
+  }
+  a:hover { text-decoration: underline; text-shadow: 0 0 5px rgba(0,0,0,0.5); }
+  .file-preview { font-size: 0.9em; margin-top: 5px; }
+  .img-preview { margin-top: 10px; max-width: 100%; border-radius: 8px; }
+</style>
+
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 90vh;">
+  <div class="glass-card text-left" style="width: 100%; max-width: 500px;">
+    <h3 class="mb-4 text-center">📄 Apply for Job</h3>
+
+    {% if success %}
+      <div class="alert alert-success text-center">✅ Successfully applied!</div>
+    {% endif %}
+
+    {% if form.errors %}
+      <div class="alert alert-danger">{{ form.errors }}</div>
+    {% endif %}
+
+    <form action="" method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+      {{ form.as_p }}
+
+      <div id="resume-preview" class="file-preview text-primary"></div>
+      <img id="image-preview" class="img-preview" style="display:none;"/>
+
+      <input type="submit" class="btn btn-success btn-block mt-2" value="Submit">
+    </form>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const fileInput = document.querySelector('input[type="file"]');
+  const preview = document.getElementById('resume-preview');
+  const imgPreview = document.getElementById('image-preview');
+
+  if(fileInput) {
+    fileInput.addEventListener('change', function() {
+      const file = this.files[0];
+      if (file) {
+        const url = URL.createObjectURL(file);
+        const ext = file.name.split('.').pop().toLowerCase();
+        if (ext !== 'pdf' && !file.type.startsWith('image/')) {
+          alert("Please upload only PDF or image files!");
+          this.value = '';
+          preview.innerHTML = '';
+          imgPreview.style.display = 'none';
+          return;
+        }
+        if (file.type.startsWith('image/')) {
+          imgPreview.src = url;
+          imgPreview.style.display = 'block';
+          preview.innerHTML = `🖼 <strong>${file.name}</strong> - Image preview below:`;
+        } else {
+          imgPreview.style.display = 'none';
+          preview.innerHTML = `📄 <strong>${file.name}</strong> - <a href="${url}" target="_blank">Click to view</a>`;
+        }
+      } else {
+        preview.innerHTML = '';
+        imgPreview.style.display = 'none';
+      }
+    });
+  }
+  const dobInput = document.querySelector('input[name$="dob"]');
+  if(dobInput) { dobInput.type = 'date'; }
+});
+</script>
+{% endblock %}
